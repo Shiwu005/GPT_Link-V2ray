@@ -44,6 +44,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
+          if (gh release view "v$env:VERSION" --repo "${{ github.repository }}" 2>$null) {
+            Write-Host "Release v$env:VERSION already exists, skipping duplicate publish."
+            exit 0
+          }
           gh release create "v$env:VERSION" `
             "dist/GPT_Link-V2ray-v$env:VERSION-win-x64.exe" `
             "dist/GPT_Link-V2ray-v$env:VERSION-win-x64.exe.sha256" `
