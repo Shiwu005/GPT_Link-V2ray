@@ -111,6 +111,7 @@ def prepare(source, lock, dest, test=False):
     if not isinstance(lock["revision"], int) or lock["revision"] < 1:
         raise ValueError("Invalid UI revision")
     if not source.is_dir():
+        source.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["git", "clone", "--no-checkout", "--depth=1", "--branch", lock["tag"], REPO, str(source)], check=True)
     def git(*args):
         return subprocess.check_output(["git", "-C", str(source), *args])
