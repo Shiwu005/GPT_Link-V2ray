@@ -1,0 +1,52 @@
+name: Build GPT_Link V2ray
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Prepare upstream and apply UI overlay
+        shell: pwsh
+        run: py -3 tools/prepare.py --source .build/source
+      - name: Publish single-file Windows client
+        shell: pwsh
+        run: |
+          $project = '.build/stage/v2rayN/v2rayN.Windows/v2rayN.Windows.csproj'
+          dotnet publish $project -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=None -p:DebugSymbols=false -o dist
+          $lock = Get-Content upstream.json | ConvertFrom-Json
+          $version = "$($lock.tag).$($lock.revision)"
+          $asset = "dist/GPT_Link-V2ray-v$version-win-x64.exe"
+          Copy-Item 'dist/GPT_Link V2ray.exe' $asset
+          $hash = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+          "GPT_Link-V2ray-v$version-win-x64.exe  $hash" | Set-Content "dist/GPT_Link-V2ray-v$version-win-x64.exe.sha256"
+          "VERSION=$version" | Out-File $env:GITHUB_ENV -Append
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release create "v$env:VERSION" `
+            "dist/GPT_Link-V2ray-v$env:VERSION-win-x64.exe" `
+            "dist/GPT_Link-V2ray-v$env:VERSION-win-x64.exe.sha256" `
+            --repo "${{ github.repository }}" `
+            --title "GPT_Link V2ray $env:VERSION" `
+            --notes "GPT_Link V2ray Windows x64 build based on 2dust/v2rayN $env:VERSION. The upstream networking and core logic remain intact while the Windows interface uses the GPT_Link layout."
