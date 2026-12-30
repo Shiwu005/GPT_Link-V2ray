@@ -88,6 +88,9 @@ def patch_view(windows):
     cs = replace(cs, '        if (!AppManager.Instance.InitApp())', '''        CoreAssets.Ensure();
 
         if (!AppManager.Instance.InitApp())''')
+    cs = replace(cs, '        base.OnStartup(e);', '''        base.OnStartup(e);
+        // The GPT_Link home page always displays live traffic.
+        ConfigTextHandler.Config.GuiItem.DisplayRealTimeSpeed = true;''')
     app.write_text(cs, encoding="utf-8")
 
     # Desktop UI only. The original core updater still handles its own assets.

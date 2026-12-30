@@ -100,6 +100,7 @@ public partial class LinkShell
     private void SubManage(object sender,RoutedEventArgs e) => Run(_vm.SubSettingCmd);
     private void OptionsClick(object sender,RoutedEventArgs e) => Run(_vm.OptionSettingCmd);
     private void UpdateClick(object sender,RoutedEventArgs e) => ShowUpdates();
+    private void DeploymentClick(object sender,RoutedEventArgs e) => ShowDeployment();
     private async void SpeedClick(object sender,RoutedEventArgs e)
     {
         await Guard(()=> Profiles.ServerSpeedtest(ESpeedActionType.Mixedtest));

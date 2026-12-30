@@ -193,6 +193,7 @@
           <TextBlock Text="GPT_Link V2ray" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Foreground="#132039"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+          <Button Style="{StaticResource Outline}" Foreground="#E34840" BorderBrush="#FF625A" Content="获取订阅" Click="DeploymentClick" ToolTip="登录 GPT-LINK PRO 后获取订阅链接"/>
           <Button Style="{StaticResource Flat}" Tag="/Link/Art/CloudCheck.png" Content="检查更新" Click="UpdateClick"/>
           <Button x:Name="Restart" Style="{StaticResource Flat}" Tag="/Link/Art/RotateCw.png" Content="重启服务" Click="RestartClick" ToolTip="重启服务 (F5)"/>
           <Rectangle Fill="#E2E8F1" Width="1" Height="17" Margin="5,0"/>
