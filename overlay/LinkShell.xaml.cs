@@ -173,7 +173,8 @@ public partial class LinkShell : UserControl
             TimerText.Text = _uptime.Elapsed.ToString(@"hh\:mm\:ss");
             var mode = (ESysProxyType)Bar.SystemProxySelected;
             Proxy.IsChecked = !_stopped && mode is ESysProxyType.ForcedChange or ESysProxyType.Pac;
-            SystemLabel.Text = mode == ESysProxyType.Pac ? "系统代理 · PAC" : "系统代理";
+            SystemLabel.Text = "系统代理";
+            ProxyMode.Content = ProxyModeName(mode) + "  ▾";
             LocalPort.Content = "本地端口  " + ConfigTextHandler.GetLocalPort();
             Lan.Content = config.Inbound.FirstOrDefault()?.AllowLANConn == true ? "局域网已开启" : "局域网已关闭";
             ServiceText.Text = busy ? "正在加载" : Online ? "服务运行中" : "服务未启动";
@@ -270,15 +271,36 @@ public partial class LinkShell : UserControl
 
     private void ProxyModes(object sender, MouseButtonEventArgs e)
     {
+        OpenProxyModes((UIElement)sender);
+        e.Handled = true;
+    }
+
+    private void ProxyModeClick(object sender, RoutedEventArgs e) => OpenProxyModes((UIElement)sender);
+
+    private static string ProxyModeName(ESysProxyType mode) => mode switch
+    {
+        ESysProxyType.ForcedClear => "清除系统代理",
+        ESysProxyType.ForcedChange => "自动配置系统代理",
+        ESysProxyType.Unchanged => "不改变系统代理",
+        ESysProxyType.Pac => "Pac 模式",
+        _ => "系统代理"
+    };
+
+    private void OpenProxyModes(UIElement anchor)
+    {
         var menu = Menu();
+        ProxyMode.Content = ProxyModeName((ESysProxyType)Bar.SystemProxySelected) + "  ▴";
         foreach (var (label,mode) in new[] { ("清除系统代理",ESysProxyType.ForcedClear),("自动配置系统代理",ESysProxyType.ForcedChange),("不改变系统代理",ESysProxyType.Unchanged),("Pac 模式",ESysProxyType.Pac) })
         {
-            var item = Add(menu,label,() => Bar.SystemProxySelected = (int)mode);
+            var item = Add(menu,label,() =>
+            {
+                Bar.SystemProxySelected = (int)mode;
+                ProxyMode.Content = ProxyModeName(mode) + "  ▾";
+            });
             item.IsCheckable = true;
             item.IsChecked = Bar.SystemProxySelected == (int)mode;
         }
-        Open(menu,Proxy);
-        e.Handled = true;
+        Open(menu,anchor);
     }
 
     private void SearchChanged(object sender, TextChangedEventArgs e)
