@@ -29,7 +29,7 @@ jobs:
         shell: pwsh
         run: |
           $lock = Get-Content upstream.json | ConvertFrom-Json
-          $tag = "v$($lock.tag)"
+          $tag = "$($lock.tag)"
           $api = "https://api.github.com/repos/2dust/v2rayN/releases/tags/$tag"
           $headers = @{ 'User-Agent' = 'GPT_Link-V2ray-build'; 'Accept' = 'application/vnd.github+json' }
           $release = Invoke-RestMethod -Uri $api -Headers $headers
