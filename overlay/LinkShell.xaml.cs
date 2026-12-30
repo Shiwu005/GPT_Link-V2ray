@@ -269,7 +269,10 @@ public partial class LinkShell : UserControl
     {
         var menu = Menu();
         foreach (var (label,mode) in new[] { ("清除系统代理",ESysProxyType.ForcedClear),("自动配置系统代理",ESysProxyType.ForcedChange),("保持系统代理不变",ESysProxyType.Unchanged),("PAC 模式",ESysProxyType.Pac) })
-            Add(menu,label,() => Bar.SystemProxySelected = (int)mode).IsEnabled = Online || mode is ESysProxyType.ForcedClear or ESysProxyType.Unchanged;
+        {
+            var item = Add(menu,label,() => Bar.SystemProxySelected = (int)mode);
+            item.IsChecked = Bar.SystemProxySelected == (int)mode;
+        }
         Open(menu,Proxy);
         e.Handled = true;
     }

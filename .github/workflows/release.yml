@@ -25,6 +25,35 @@ jobs:
       - name: Prepare upstream and apply UI overlay
         shell: pwsh
         run: py -3 tools/prepare.py --source .build/source
+      - name: Bundle upstream core assets into the client
+        shell: pwsh
+        run: |
+          $lock = Get-Content upstream.json | ConvertFrom-Json
+          $tag = "v$($lock.tag)"
+          $api = "https://api.github.com/repos/2dust/v2rayN/releases/tags/$tag"
+          $headers = @{ 'User-Agent' = 'GPT_Link-V2ray-build'; 'Accept' = 'application/vnd.github+json' }
+          $release = Invoke-RestMethod -Uri $api -Headers $headers
+          $asset = @($release.assets | Where-Object { $_.name -eq 'v2rayN-windows-64.zip' })
+          if ($asset.Count -ne 1) { throw "Could not locate the upstream Windows x64 package for $tag" }
+          $archive = Join-Path $env:RUNNER_TEMP 'v2rayN-windows-64.zip'
+          Invoke-WebRequest -Uri $asset[0].browser_download_url -Headers $headers -OutFile $archive
+          if ($asset[0].digest -match '^sha256:([0-9a-fA-F]{64})$') {
+            $actual = (Get-FileHash $archive -Algorithm SHA256).Hash
+            if ($actual -ine $Matches[1]) { throw 'Upstream core package checksum mismatch' }
+          }
+          $unpack = Join-Path $env:RUNNER_TEMP 'v2rayN-core-package'
+          if (Test-Path $unpack) { Remove-Item $unpack -Recurse -Force }
+          Expand-Archive -LiteralPath $archive -DestinationPath $unpack
+          $bin = Get-ChildItem $unpack -Directory -Recurse | Where-Object { $_.Name -eq 'bin' } | Select-Object -First 1
+          if ($null -eq $bin) { throw 'Upstream package has no bin directory' }
+          $target = '.build/stage/v2rayN/v2rayN.Windows/Link/Bin'
+          New-Item -ItemType Directory -Force -Path $target | Out-Null
+          Copy-Item -Path (Join-Path $bin.FullName '*') -Destination $target -Recurse -Force
+          if (-not (Test-Path "$target/xray/xray.exe")) { throw 'Xray core was not bundled' }
+          if (-not (Test-Path "$target/sing_box/sing-box.exe")) { throw 'sing-box core was not bundled' }
+          Get-ChildItem $target -File -Recurse | ForEach-Object {
+            $_.FullName.Substring((Resolve-Path $target).Path.Length + 1).Replace('\', '/')
+          } | Set-Content "$target/manifest.txt" -Encoding UTF8
       - name: Publish single-file Windows client
         shell: pwsh
         run: |

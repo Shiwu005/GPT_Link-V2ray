@@ -83,6 +83,13 @@ def patch_view(windows):
         raise ValueError("Review additional promotion entry points")
     code.write_text(cs, encoding="utf-8")
 
+    app = windows / "App.xaml.cs"
+    cs = read(app)
+    cs = replace(cs, '        if (!AppManager.Instance.InitApp())', '''        CoreAssets.Ensure();
+
+        if (!AppManager.Instance.InitApp())''')
+    app.write_text(cs, encoding="utf-8")
+
     # Desktop UI only. The original core updater still handles its own assets.
     checker = windows / "Views" / "CheckUpdateView.xaml.cs"
     cs = read(checker)
@@ -95,6 +102,7 @@ def patch_view(windows):
         <Description>GPT_Link V2ray • Windows desktop based on 2dust/v2rayN</Description>''')
     proj = replace(proj, '</Project>', '''    <ItemGroup>
         <Resource Include="Link\\Art\\*.png" />
+        <EmbeddedResource Include="Link\\Bin\\**\\*" />
     </ItemGroup>
 </Project>''')
     proj = replace(proj, '<AssemblyName>v2rayN</AssemblyName>', '<AssemblyName>GPT_Link V2ray</AssemblyName>')
