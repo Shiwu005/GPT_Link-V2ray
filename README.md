@@ -8,7 +8,7 @@ This repository keeps the upstream networking, subscription, routing, core, and 
 
 - Product name: `GPT_Link V2ray`
 - Upstream lock: `2dust/v2rayN` `8.0.7`
-- Build revision: `8.0.7.2`
+- Build revision: `8.0.7.3`
 - Target: Windows x64, self-contained single-file executable
 - Core assets: Xray, sing-box, mihomo, TUN support files, and routing databases are embedded and extracted to `bin` on first launch.
 - System proxy modes: clear, automatic configuration, keep unchanged, and PAC mode remain available from the system proxy control.
@@ -16,13 +16,15 @@ This repository keeps the upstream networking, subscription, routing, core, and 
 
 ## Download
 
-Open the [Releases](../../releases) page and download `GPT_Link-V2ray-v8.0.7.2-win-x64.exe`.
+Open the [Releases](../../releases) page and download `GPT_Link-V2ray-v8.0.7.3-win-x64.exe`.
 
 The in-app update button checks this repository and only accepts a matching GPT_Link release with a SHA-256 digest and product/version metadata. It does not install the upstream v2rayN desktop package, so the GPT_Link interface remains in place.
 
 ## Build locally
 
 The build starts from the exact upstream commit in `upstream.json`, verifies all files outside the Windows application, applies the UI overlay, embeds the upstream Windows core package, and publishes a self-contained executable.
+
+The core package must be downloaded and copied into `.build/stage/v2rayN/v2rayN.Windows/Link/Bin` before `dotnet publish`. The GitHub Actions workflow performs this step automatically. A publish made without that step will start without the bundled Xray and sing-box files.
 
 ```powershell
 py -3 tools/prepare.py --source .build/source
