@@ -62,10 +62,14 @@ internal sealed class LinkDeploymentSession : IDisposable
 
     private static string? ReadHidden(string html, string name)
     {
-        var match = Regex.Match(
-            html,
-            "<input[^>]+name=[\"']" + Regex.Escape(name) + "[\"'][^>]+value=[\"']([^\"']+)[\"']",
-            RegexOptions.IgnoreCase);
+        return ReadInputValue(html, "name", name);
+    }
+
+    private static string? ReadInputValue(string html, string attribute, string expected)
+    {
+        var pattern = "<input\\b(?=[^>]*\\b" + Regex.Escape(attribute) + "=[\"']" + Regex.Escape(expected)
+            + "[\"'])(?=[^>]*\\bvalue=[\"']([^\"']+)[\"'])[^>]*>";
+        var match = Regex.Match(html, pattern, RegexOptions.IgnoreCase);
         return match.Success ? WebUtility.HtmlDecode(match.Groups[1].Value) : null;
     }
 
@@ -89,13 +93,10 @@ internal sealed class LinkDeploymentSession : IDisposable
             throw new InvalidOperationException("登录已过期，请重新登录");
         var csrf = ReadHidden(html, "csrf");
         if (!string.IsNullOrEmpty(csrf)) _csrf = csrf;
-        var match = Regex.Match(
-            html,
-            "<input[^>]+id=[\"']link[\"'][^>]+value=[\"']([^\"']+)[\"']",
-            RegexOptions.IgnoreCase);
-        if (!match.Success)
+        var link = ReadInputValue(html, "id", "link");
+        if (string.IsNullOrEmpty(link))
             throw new InvalidOperationException("订阅链接未生成，请稍后重试");
-        return WebUtility.HtmlDecode(match.Groups[1].Value);
+        return link;
     }
 
     public void Dispose() => _http.Dispose();
