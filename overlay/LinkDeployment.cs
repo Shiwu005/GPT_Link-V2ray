@@ -62,7 +62,10 @@ internal sealed class LinkDeploymentSession : IDisposable
 
     private static string? ReadHidden(string html, string name)
     {
-        var match = Regex.Match(html, $@"<input[^>]+name=[\"']{Regex.Escape(name)}[\"'][^>]+value=[\"']([^\"']+)[\"']", RegexOptions.IgnoreCase);
+        var match = Regex.Match(
+            html,
+            "<input[^>]+name=[\"']" + Regex.Escape(name) + "[\"'][^>]+value=[\"']([^\"']+)[\"']",
+            RegexOptions.IgnoreCase);
         return match.Success ? WebUtility.HtmlDecode(match.Groups[1].Value) : null;
     }
 
@@ -86,7 +89,10 @@ internal sealed class LinkDeploymentSession : IDisposable
             throw new InvalidOperationException("登录已过期，请重新登录");
         var csrf = ReadHidden(html, "csrf");
         if (!string.IsNullOrEmpty(csrf)) _csrf = csrf;
-        var match = Regex.Match(html, @"<input[^>]+id=[\"']link[\"'][^>]+value=[\"']([^\"']+)[\"']", RegexOptions.IgnoreCase);
+        var match = Regex.Match(
+            html,
+            "<input[^>]+id=[\"']link[\"'][^>]+value=[\"']([^\"']+)[\"']",
+            RegexOptions.IgnoreCase);
         if (!match.Success)
             throw new InvalidOperationException("订阅链接未生成，请稍后重试");
         return WebUtility.HtmlDecode(match.Groups[1].Value);
