@@ -16,6 +16,13 @@ internal static class LinkReleases
     internal const string Name="GPT_Link V2ray.exe";
     private static readonly HttpClient Http=MakeClient();
 
+    private static bool IsClientFile(string path)
+    {
+        var name=Path.GetFileName(path);
+        return string.Equals(name,Name,StringComparison.OrdinalIgnoreCase) ||
+            Regex.IsMatch(name,@"^GPT_Link-V2ray-v\d+\.\d+\.\d+\.\d+-win-x64\.exe$",RegexOptions.IgnoreCase);
+    }
+
     private static HttpClient MakeClient()
     {
         var client=new HttpClient { Timeout=TimeSpan.FromMinutes(15) };
@@ -110,7 +117,7 @@ internal static class LinkReleases
     internal static string Install(string pending,LinkAsset asset)
     {
         var current=Environment.ProcessPath ?? throw new InvalidOperationException();
-        if(!string.Equals(Path.GetFileName(current),Name,StringComparison.OrdinalIgnoreCase) ||
+        if(!IsClientFile(current) ||
            !string.Equals(Path.GetDirectoryName(pending),Path.GetDirectoryName(current),StringComparison.OrdinalIgnoreCase) ||
            !pending.EndsWith(".pending",StringComparison.Ordinal) || asset.Version<=Version.Parse(LinkBuild.Version))
             throw new InvalidOperationException("Use the portable installation layout");
@@ -199,7 +206,7 @@ public partial class LinkShell
                 ct.ThrowIfCancellationRequested();
                 var backup=LinkReleases.Install(path,latest);
                 first.Text="客户端已更新";
-                hint.Text="旧版本已备份为 "+Path.GetFileName(backup)+"。退出后请重新打开 GPT_Link V2ray.exe。";
+                hint.Text="旧版本已备份为 "+Path.GetFileName(backup)+"。退出后请重新打开当前 GPT_Link V2ray 客户端。";
                 install.Visibility=Visibility.Collapsed;
                 done.Content="退出程序";
                 done.Click+=(_,_)=>_ = Guard(()=>AppManager.Instance.AppExitAsync(true));
