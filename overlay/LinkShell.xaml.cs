@@ -44,12 +44,15 @@ public partial class LinkShell : UserControl
         _attached = true;
         BindDialogs();
         DataContext = vm;
-        _host.StateChanged += (_,_) => {
+        void UpdateWindowState()
+        {
             bool big = _host.WindowState == WindowState.Maximized;
             Maximize.Content = big ? "\uE923" : "\uE922";
             Maximize.ToolTip = big ? "还原" : "最大化";
             _host.BorderThickness = big ? new Thickness(7) : new Thickness(0);
-        };
+        }
+        _host.StateChanged += (_,_) => UpdateWindowState();
+        UpdateWindowState();
         _host.Closed += (_, _) => {
             _time.Stop(); _filter.Stop();
             foreach (var sub in _subscriptions) sub.Dispose();
@@ -98,7 +101,7 @@ public partial class LinkShell : UserControl
         if (!_attached) return;
         bool blank = Profiles.ProfileItems.Count == 0;
         Empty.Visibility = blank ? Visibility.Visible : Visibility.Collapsed;
-        bool filtered = Search.Text.Length != 0 || !string.IsNullOrEmpty(Profiles.SelectedSub?.Id);
+        bool filtered = Search.Text.Trim().Length != 0 || !string.IsNullOrEmpty(Profiles.SelectedSub?.Id);
         EmptyTitle.Text = filtered ? "没有匹配的节点" : "还没有节点";
         EmptyText.Text = filtered ? "更换分组或清除筛选，查看其他节点。" : "从剪贴板导入节点链接，或在订阅分组中添加订阅。";
         Import.Content = filtered ? "查看全部节点" : "从剪贴板导入";
@@ -268,9 +271,10 @@ public partial class LinkShell : UserControl
     private void ProxyModes(object sender, MouseButtonEventArgs e)
     {
         var menu = Menu();
-        foreach (var (label,mode) in new[] { ("清除系统代理",ESysProxyType.ForcedClear),("自动配置系统代理",ESysProxyType.ForcedChange),("保持系统代理不变",ESysProxyType.Unchanged),("PAC 模式",ESysProxyType.Pac) })
+        foreach (var (label,mode) in new[] { ("清除系统代理",ESysProxyType.ForcedClear),("自动配置系统代理",ESysProxyType.ForcedChange),("不改变系统代理",ESysProxyType.Unchanged),("Pac 模式",ESysProxyType.Pac) })
         {
             var item = Add(menu,label,() => Bar.SystemProxySelected = (int)mode);
+            item.IsCheckable = true;
             item.IsChecked = Bar.SystemProxySelected == (int)mode;
         }
         Open(menu,Proxy);
@@ -308,7 +312,7 @@ public partial class LinkShell : UserControl
     }
     private void EmptyClick(object sender,RoutedEventArgs e)
     {
-        if (Search.Text.Length != 0 || !string.IsNullOrEmpty(Profiles.SelectedSub?.Id)) HomeClick(sender,e);
+        if (Search.Text.Trim().Length != 0 || !string.IsNullOrEmpty(Profiles.SelectedSub?.Id)) HomeClick(sender,e);
         else _ = Guard(_host.AddServerViaClipboardAsync);
     }
 
