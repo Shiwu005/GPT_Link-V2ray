@@ -8,7 +8,7 @@ This repository keeps the upstream networking, subscription, routing, core, and 
 
 - Product name: `GPT_Link V2ray`
 - Upstream lock: `2dust/v2rayN` `8.0.7`
-- Build revision: `8.0.7.5`
+- Build revision: `8.0.7.6`
 - Target: Windows x64, self-contained single-file executable
 - Core assets: Xray, sing-box, mihomo, TUN support files, and routing databases are embedded and extracted to `bin` on first launch.
 - System proxy modes: clear, automatic configuration, keep unchanged, and PAC mode remain available from the system proxy control.
@@ -16,7 +16,7 @@ This repository keeps the upstream networking, subscription, routing, core, and 
 
 ## Download
 
-Open the [Releases](../../releases) page and download `GPT_Link-V2ray-v8.0.7.5-win-x64.exe`.
+Open the [Releases](../../releases) page and download `GPT_Link-V2ray-v8.0.7.6-win-x64.exe`.
 
 The home page includes **获取订阅**. Enter the same HTTPS panel address, username, and password used by the GPT-LINK PRO page. After verification, **获取订阅链接** opens the temporary 60-second subscription and copies the link automatically. The link can then be pasted into a subscription group.
 
